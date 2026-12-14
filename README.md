@@ -2,6 +2,15 @@
 
 A standalone C++ implementation of the OPlus sensor-feature AIDL HAL service.
 
+> **A52s / ColorOS 17 port (HAL-M15, 2026-12-14):** the shipped implementation
+> is the clean-room C++ tree in `standalone/` (NDK 27 + AIDL 34) serving the
+> donor's **V1** interface (`11597a00…`, txn order from the V1 Java stub).
+> All donor backing stores are absent on the A52s, so behavior is the
+> donor's missing-backend semantics with no fabricated calibration data;
+> `setPhoneMode`'s sysrq dump write is suppressed. The upstream `src/`
+> tree is kept reference-only. See `standalone/` and the root project's
+> `patches/Decompilation/oplus-sensorfeature/oplus-sensorfeature_V1/RE_SUMMARY.md`.
+
 ## What it does
 
 Functionally, sensor-feature is the calibration and raw-data surface for the

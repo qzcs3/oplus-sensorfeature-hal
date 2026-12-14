@@ -1,0 +1,72 @@
+; Reference SELinux CIL fragment for Samsung Galaxy A52s 5G (plat_sepolicy_vers=30.0)
+; HAL-M15: OPlus SensorFeature AIDL HAL
+;   vendor.oplus.hardware.oplusSensor.ISensorFeature/default  (V1, 11597a00...)
+;
+; Stage into target/vendor/etc/selinux/{vendor_sepolicy.cil,\
+; vendor_service_contexts,vendor_file_contexts} together with the binary, rc
+; and manifest. Compile-check on device:
+;
+;   secilc -m -M true -G -N -c 31 plat_sepolicy.cil system_ext_sepolicy.cil \
+;          product_sepolicy.cil plat_pub_versioned.cil vendor_sepolicy.cil \
+;          -o out.policy -f /dev/null
+;
+; Donor (Ace 6) uses domain hal_oplus_sensor_aidl_default with service
+; hal_oplus_sensor_aidl_service; we mirror our own oplus_hal_* naming.
+; Callers are the framework (system_server) and the engineering app
+; (platform_app). The daemon touches only existence-guarded donor paths
+; (/proc/sensor/*, /odm/etc/sensor/sensor_config.json, the reserve
+; partition) — all absent on the A52s, covered by the broad plat domain
+; proc/vendor_file search+read rules, so no node-specific grants are given.
+; setPhoneMode deliberately never opens /proc/sysrq-trigger or /dev/kmsg.
+;
+; --- vendor_service_contexts ---
+; vendor.oplus.hardware.oplusSensor.ISensorFeature/default u:object_r:oplus_hal_sensorfeature_service:s0
+;
+; --- vendor_file_contexts ---
+; /(vendor|system/vendor|odm)/bin/hw/vendor-oplus-hardware-oplusSensor-V1-service u:object_r:oplus_hal_sensorfeature_exec:s0
+
+; === HAL-M15: OPlus SensorFeature AIDL HAL (V1) ===
+(type oplus_hal_sensorfeature)
+(roletype object_r oplus_hal_sensorfeature)
+(type oplus_hal_sensorfeature_exec)
+(roletype object_r oplus_hal_sensorfeature_exec)
+(type oplus_hal_sensorfeature_service)
+(roletype object_r oplus_hal_sensorfeature_service)
+
+(typeattribute hal_oplus_sensorfeature)
+(typeattribute hal_oplus_sensorfeature_client)
+(typeattribute hal_oplus_sensorfeature_server)
+
+(typeattributeset domain (oplus_hal_sensorfeature))
+(typeattributeset halserverdomain (oplus_hal_sensorfeature))
+(typeattributeset mlstrustedsubject (oplus_hal_sensorfeature))
+(typeattributeset hal_oplus_sensorfeature (oplus_hal_sensorfeature))
+(typeattributeset hal_oplus_sensorfeature_server (oplus_hal_sensorfeature))
+(typeattributeset hal_oplus_sensorfeature_client (system_server_30_0 platform_app_30_0 dumpstate_30_0))
+(typeattributeset file_type (oplus_hal_sensorfeature_exec))
+(typeattributeset exec_type (oplus_hal_sensorfeature_exec))
+(typeattributeset vendor_file_type (oplus_hal_sensorfeature_exec))
+(typeattributeset hal_service_type (oplus_hal_sensorfeature_service))
+(typeattributeset vendor_service (oplus_hal_sensorfeature_service))
+(typeattributeset service_manager_type (oplus_hal_sensorfeature_service))
+
+; Init domain transition (rc: service vendor.oplusSensor-aidl-1, user system)
+(allow init_30_0 oplus_hal_sensorfeature_exec (file (read getattr map execute open)))
+(allow init_30_0 oplus_hal_sensorfeature (process (transition siginh rlimitinh)))
+(dontaudit init_30_0 oplus_hal_sensorfeature (process (noatsecure)))
+(allow oplus_hal_sensorfeature oplus_hal_sensorfeature_exec (file (read getattr map execute open entrypoint)))
+(typetransition init_30_0 oplus_hal_sensorfeature_exec process oplus_hal_sensorfeature)
+
+; ServiceManager & Binder IPC
+(allow hal_oplus_sensorfeature_server oplus_hal_sensorfeature_service (service_manager (add find)))
+(allow hal_oplus_sensorfeature_client oplus_hal_sensorfeature_service (service_manager (find)))
+(dontaudit untrusted_app_30_0 oplus_hal_sensorfeature_service (service_manager (find)))
+; adb shell integrity probes (sha256sum/getfattr on the daemon binary)
+(dontaudit shell oplus_hal_sensorfeature_exec (file (read)))
+(allow hal_oplus_sensorfeature_client hal_oplus_sensorfeature_server (binder (call transfer)))
+(allow hal_oplus_sensorfeature_server hal_oplus_sensorfeature_client (binder (transfer)))
+(allow hal_oplus_sensorfeature_server servicemanager_30_0 (binder (call transfer)))
+(allow servicemanager_30_0 hal_oplus_sensorfeature_server (binder (call transfer)))
+(allow servicemanager_30_0 hal_oplus_sensorfeature_server (dir (search)))
+(allow servicemanager_30_0 hal_oplus_sensorfeature_server (file (read open)))
+(allow servicemanager_30_0 hal_oplus_sensorfeature_server (process (getattr)))
