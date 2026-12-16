@@ -50,7 +50,7 @@ shadow platform libraries.
 
 ## Prebuilt
 
-[Get Prebuilt](https://github.com/Xia-s-Projekt/oplus-sensorfeature-hal/releases/latest) — AArch64 ODM archive containing the service under `odm/bin/hw/`, its init rc under `odm/etc/init/`, and the VINTF manifest under `odm/etc/vintf/manifest/`.
+No prebuilt archives are published for this A52s fork — build from source (see below) and stage into the A52s ColorOS 17.0.1 vendor image.
 
 ## Build
 
@@ -83,3 +83,15 @@ enables them, unset/`0`/`false` keeps logcat quiet:
 
 Restart the service after changing the property. ERROR/WARN logs for genuine
 failures remain unconditional. AIDL methods are unchanged.
+
+---
+
+## Target device & community
+
+Ported for **ColorOS 17.0.1 (Android 17) on the Samsung Galaxy A52s 5G
+(`a52sxq`, SM7325)** — clean-room implementation bound to the real A52s
+sysfs/hardware nodes; no donor-only nodes and no fabricated values.
+
+**Telegram**
+- Main channel: [@CoreXports](https://t.me/CoreXports)
+- Discussion group: [@CoreXHubb](https://t.me/CoreXHubb)
